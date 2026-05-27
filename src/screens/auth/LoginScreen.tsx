@@ -33,7 +33,7 @@ const LoginScreen = ({ navigation }: any) => {
     if (loginUser.rejected.match(resultAction)) {
       Alert.alert(
         "Login failed",
-        (resultAction.payload as string) ?? "Unable to log in."
+        (resultAction.payload as string) ?? "Unable to log in.",
       );
     }
   };
@@ -41,15 +41,19 @@ const LoginScreen = ({ navigation }: any) => {
   return (
     <KeyboardAvoidingView
       style={[styles.container, { backgroundColor: theme.background }]}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
     >
       <ScrollView
         contentContainerStyle={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         {/* Header */}
         <View style={styles.headerContainer}>
-          <Text style={[styles.title, { color: theme.text }]}>Task Manager</Text>
+          <Text style={[styles.title, { color: theme.text }]}>
+            Task Manager
+          </Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
             Login to continue managing your tasks
           </Text>

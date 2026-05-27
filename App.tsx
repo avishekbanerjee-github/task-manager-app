@@ -1,7 +1,8 @@
 import React, { useEffect } from "react";
 import "react-native-gesture-handler";
 
-import { NavigationContainer } from "@react-navigation/native";
+import { NavigationContainer, DefaultTheme, DarkTheme } from "@react-navigation/native";
+import { useColorScheme } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Provider } from "react-redux";
 
@@ -12,6 +13,9 @@ import { initializeNotifications } from "./src/services/notificationService";
 import { initializeTaskStorage } from "./src/services/taskService";
 
 export default function App() {
+  const scheme = useColorScheme();
+  const theme = scheme === "dark" ? DarkTheme : DefaultTheme;
+
   useEffect(() => {
     const initializeApp = async () => {
       try {
@@ -28,7 +32,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <Provider store={store}>
-        <NavigationContainer>
+        <NavigationContainer theme={theme}>
           <RootNavigator />
         </NavigationContainer>
       </Provider>
