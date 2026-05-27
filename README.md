@@ -1,56 +1,81 @@
-# Welcome to your Expo app 👋
+# Task Manager App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A cross-platform React Native task management application built with Expo. This application is designed with an **offline-first** architecture, ensuring users can create, edit, and manage their tasks regardless of network connectivity, while seamlessly syncing to the cloud when online.
 
-## Get started
+## 🏗 Architecture Choice
 
-1. Install dependencies
+The core architecture relies on an **Offline-First Synchronization Model**:
 
-   ```bash
-   npm install
-   ```
+1. **Local SQLite Database:** Expo SQLite is used as the absolute source of truth for the UI. All reads and writes happen instantly against the local database, guaranteeing zero latency and offline capability.
+2. **Sync Status Flags:** Each task in the local database has a `sync_status` (`synced`, `pending_create`, `pending_update`, `pending_delete`).
+3. **Background Syncing:** When the device regains network connectivity (detected via `NetInfo`), a sync service pushes all pending local changes to Firebase Firestore and pulls down any newer remote tasks, automatically resolving the state.
 
-2. Start the app
+This approach provides a drastically better user experience than direct cloud writes (which block the UI or fail offline) and ensures data integrity.
 
-   ```bash
-   npx expo start
-   ```
+## 📚 Libraries Used
 
-In the output, you'll find options to open the app in a
+- **Expo / React Native:** Core framework for cross-platform development.
+- **Firebase Auth (`firebase/auth`):** For secure Email/Password authentication.
+- **Firebase Firestore (`firebase/firestore`):** Cloud NoSQL database for syncing user tasks.
+- **Expo SQLite (`expo-sqlite`):** For robust local data persistence.
+- **Redux Toolkit (`@reduxjs/toolkit`):** For scalable, predictable global state management (managing Auth state, loading states, and triggering sync thunks).
+- **React Navigation (`@react-navigation/native`):** For routing, structured cleanly into an `AuthStack` and `AppStack`.
+- **Expo Notifications (`expo-notifications`):** For scheduling and triggering local push notifications for task reminders.
+- **React Native Async Storage:** Used to persist the Firebase Auth session across app restarts.
+- **React Native NetInfo:** To actively monitor network state changes and trigger cloud syncs.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 🚀 How to Run the App
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+This project uses dynamic environment configurations (`app.config.ts`) to seamlessly switch between Development, Staging, and Production environments.
 
-## Get a fresh project
+### 1. Environment Variables
 
-When you're ready, run:
+You must set up your environment variables before running the app.
+
+1. Copy the `.env.example` file and rename it to `.env`.
+2. Fill in your Firebase project credentials.
+3. For environment-specific overrides, refer to the provided `.env.development`, `.env.staging`, and `.env.production` templates.
+
+### 2. Installation
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### 3. Running Specific Environments
 
-### Other setup steps
+The `package.json` contains scripts to boot the app with the correct environment variables injected:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+**Development:**
 
-## Learn more
+```bash
+npm run start:dev
+# or
+npm run ios
+npm run android
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+**Staging:**
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npm run start:staging
+# or
+npm run ios:staging
+npm run android:staging
+```
 
-## Join the community
+**Production:**
 
-Join our community of developers creating universal apps.
+```bash
+npm run start:prod
+# or
+npm run ios:prod
+npm run android:prod
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## ⚠️ Known Limitations
+
+- **Conflict Resolution:** If a user logs into two devices simultaneously and modifies the exact same task while entirely offline on both, the sync service uses a "last-write-wins" strategy based on the `updatedAt` timestamp. More complex merging logic is not implemented.
+- **Attachment Support:** The current schema supports text-based tasks. Media attachments (images/files) are not currently supported by the local SQLite schema or the syncing mechanism.
+- **Pagination:** For massive accounts (10,000+ tasks), the initial sync from Firestore pulls all tasks at once rather than paginating. However, the local UI uses optimized `FlatList` rendering to maintain 60fps regardless of list size.
+- **Expo Go Notifications Warning:** When running the app, Expo Go (SDK 53+) will show a terminal warning stating that push notifications are not supported. However, because this app specifically utilizes _local_ scheduled notifications for task reminders (rather than _remote_ push notifications), they will still successfully trigger and display on your device despite this warning.
